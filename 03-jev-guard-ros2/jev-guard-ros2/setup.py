@@ -16,7 +16,7 @@ setup(
     ],
     install_requires=["setuptools"],
     zip_safe=True,
-    maintainer="imjbassi",
+    maintainer="Jaiveer Bassi",
     maintainer_email="jaiveerbassi@yahoo.com",
     description="Low-latency safety watchdog for robot policies using Jev.",
     license="MIT",

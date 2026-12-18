@@ -7,8 +7,8 @@ policy has to watch, many times a second, and decide: **continue**, **hand over 
 human**, or **stop**.
 
 [`jev-guard-ros2/`](jev-guard-ros2/) is that watchdog, built as a ROS 2 node. It's a
-snapshot of [imjbassi/jev-guard-ros2](https://github.com/imjbassi/jev-guard-ros2)
-(commit `9f15343`) with one bug fix (see [Bug found while studying](#bug-found-while-studying)).
+snapshot of commit `9f15343` of the standalone `imjbassi/jev-guard-ros2` repo (since deleted),
+with one bug fix (see [Bug found while studying](#bug-found-while-studying)).
 Its own [README](jev-guard-ros2/README.md) covers the API, topics and benchmark. This page
 covers **the ideas worth learning** from it, plus a fake workcell so you can watch it work.
 
@@ -187,7 +187,7 @@ ValueError: Logger severity cannot be changed between calls.
 and called it from a single line. rclpy ties each logging **call site** to a single severity, so the
 first `warn`-then-`error` sequence raised an exception. The unit tests and replay never go through the ROS logger, so they didn't
 catch it. It only showed up when running the real node. Fixed here by using two separate calls in
-[`guard_node.py`](jev-guard-ros2/jev_guard/guard_node.py). The upstream repo still has the bug.
+[`guard_node.py`](jev-guard-ros2/jev_guard/guard_node.py).
 
 **The lesson is bigger than the bug.** The E-stop went out once, and then the monitor died. Any
 consumer that reacts only to `estop == true` would treat the silence afterwards as "all clear". That's

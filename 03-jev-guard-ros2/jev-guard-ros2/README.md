@@ -98,7 +98,7 @@ Poses and detections must all be in the same frame, normally the robot base fram
 
 ```bash
 # In a ROS 2 (Humble or newer) workspace
-cd ~/ros2_ws/src && git clone https://github.com/imjbassi/jev-guard-ros2.git
+cd ~/ros2_ws/src && git clone https://github.com/imjbassi/robot-study.git
 cd ~/ros2_ws && rosdep install --from-paths src -y --ignore-src
 colcon build --packages-select jev_guard && source install/setup.bash
 

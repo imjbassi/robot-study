@@ -4,7 +4,7 @@
   <name>jev_guard</name>
   <version>0.1.0</version>
   <description>Low-latency safety and milestone watchdog for autonomous robot policies, using Jev's Noul / Choice / Score primitives.</description>
-  <maintainer email="jaiveerbassi@yahoo.com">imjbassi</maintainer>
+  <maintainer email="jaiveerbassi@yahoo.com">Jaiveer Bassi</maintainer>
   <license>MIT</license>
 
   <exec_depend>rclpy</exec_depend>
