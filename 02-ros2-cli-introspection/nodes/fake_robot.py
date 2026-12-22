@@ -43,7 +43,8 @@ class FakeRobot(Node):
         self.positions = [0.0] * len(JOINTS)
         self.velocity = 0.0
         self.frame = 0
-        self.create_timer(1.0 / joint_rate, self.publish_joints)
+        self.joint_dt = 1.0 / joint_rate
+        self.create_timer(self.joint_dt, self.publish_joints)
         self.create_timer(1.0 / 30.0, self.publish_image)
         self.get_logger().info(
             f"publishing /joint_states at {joint_rate} Hz ({reliability.name}), /camera/image_raw at 30 Hz")
@@ -55,7 +56,7 @@ class FakeRobot(Node):
     def publish_joints(self):
         t = self.get_clock().now().nanoseconds * 1e-9
         for i in range(len(JOINTS)):
-            self.positions[i] += self.velocity * 0.01
+            self.positions[i] += self.velocity * self.joint_dt
         msg = JointState()
         msg.header.stamp = self.get_clock().now().to_msg()
         msg.name = JOINTS

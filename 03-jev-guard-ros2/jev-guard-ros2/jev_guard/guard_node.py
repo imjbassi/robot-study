@@ -262,6 +262,10 @@ class JevGuardNode(Node):
             self.engine.record_jev_failure()
             self.get_logger().warn(f"Jev query failed: {e}")
             return None
+        except Exception as e:  # never let a bad reply take the watchdog down
+            self.engine.record_jev_failure()
+            self.get_logger().warn(f"Jev query raised {type(e).__name__}: {e}")
+            return None
         if now - sent_at > self.max_result_age_s:
             self.engine.record_jev_failure()
             return None

@@ -87,6 +87,7 @@ class DecisionEngine:
         self._handover_streak = 0
         self._jev_failures = 0
         self._latched: Optional[Verdict] = None
+        self._held_jev: Optional[Verdict] = None
 
     @property
     def latched(self) -> bool:
@@ -95,9 +96,11 @@ class DecisionEngine:
     def reset(self) -> None:
         self._latched = None
         self._handover_streak = 0
+        self._held_jev = None
 
     def record_jev_failure(self) -> None:
         self._jev_failures += 1
+        self._held_jev = None
 
     # ------------------------------------------------------------------ #
     def local_rules(self, f: Optional[Features]) -> Verdict:
@@ -167,11 +170,16 @@ class DecisionEngine:
         if answers is not None and f is not None:
             self._jev_failures = 0
             jev = self.jev_rules(answers, f)
+        elif answers is None and f is not None and self._held_jev is not None:
+            # Query still in flight: keep the last Jev verdict instead of
+            # dropping to CONTINUE between answers. A failed or overdue query
+            # clears it through record_jev_failure().
+            jev = self._held_jev
         else:
             jev = Verdict(Action.CONTINUE, [], "jev")
 
         # Debounce Jev-originated handovers.
-        if jev.action == Action.TELEOP_HANDOVER:
+        if jev.action == Action.TELEOP_HANDOVER and answers is not None:
             self._handover_streak += 1
             if self._handover_streak < self.cfg.handover_confirm_ticks:
                 jev = Verdict(
@@ -183,6 +191,7 @@ class DecisionEngine:
                 )
         elif answers is not None:
             self._handover_streak = 0
+        self._held_jev = jev if f is not None else None
 
         action = max(local.action, jev.action)
         reasons = local.reasons + jev.reasons

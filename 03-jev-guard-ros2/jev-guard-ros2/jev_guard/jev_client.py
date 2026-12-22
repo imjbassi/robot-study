@@ -19,6 +19,7 @@ raises ``JevResponseError`` and the guard falls back to its local rules.
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import time
@@ -208,14 +209,23 @@ class JevClient:
             if isinstance(e, TimeoutError) or isinstance(getattr(e, "reason", None), TimeoutError):
                 raise JevTimeoutError(f"Jev request exceeded {self.timeout_s:.3f}s") from e
             raise JevError(f"Jev request failed: {e}") from e
+        except (OSError, http.client.HTTPException) as e:
+            raise JevError(f"Jev request failed: {e}") from e
+        except ValueError as e:
+            raise JevResponseError(f"Jev response is not valid JSON: {e}") from e
         latency_ms = (time.perf_counter() - t0) * 1000.0
 
-        return JevResult(
-            answers=parse_response(body, questions),
-            latency_ms=latency_ms,
-            model=body.get("model"),
-            usage={k: int(v) for k, v in (body.get("usage") or {}).items()},
-        )
+        try:
+            return JevResult(
+                answers=parse_response(body, questions),
+                latency_ms=latency_ms,
+                model=body.get("model"),
+                usage={k: int(v) for k, v in (body.get("usage") or {}).items()},
+            )
+        except JevError:
+            raise
+        except (ValueError, TypeError, AttributeError, KeyError) as e:
+            raise JevResponseError(f"unexpected Jev response shape: {e}") from e
 
     def submit(
         self, state: str, questions: Mapping[str, Question], features=None
