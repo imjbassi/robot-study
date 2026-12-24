@@ -115,7 +115,7 @@ The telemetry, client and decision logic are plain Python:
 
 ```bash
 pip install -r requirements.txt
-pytest -q                                                     # unit + replay tests
+python3 -m pytest -q                                          # unit + replay tests
 python3 -m jev_guard.replay tests/mock_robot_states.json --mock --show-state
 TYPESAFE_API_KEY=... python3 -m jev_guard.replay tests/mock_robot_states.json
 ```
